@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MealsSense — Hostel Meals RSVP</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+  /* ===============================
+     GLOBAL VARIABLES & BASE
+  =============================== */
+  :root{
+    --bg:#0f1724;
+    --card: rgba(255,255,255,0.06);
+    --glass: rgba(255,255,255,0.06);
+    --accent:#ffb300;
+    --muted: rgba(255,255,255,0.6);
+    --success: #22c55e;
+    --danger: #ef4444;
+    --glass-border: rgba(255,255,255,0.08);
+    --max-width: 1250px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;scroll-behavior:smooth}
+
+  body{
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(255,179,77,0.06), transparent 6%),
+                radial-gradient(900px 400px at 90% 90%, rgba(255,90,95,0.03), transparent 6%),
+                var(--bg);
+    color:#e6eef8;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    justify-content:center;
+    align-items:center;      /* vertically center */
+    min-height:100vh;
+    padding:32px;
+  }
+
+  /* ===============================
+     APP CONTAINER (75% HEIGHT)
+  =============================== */
+  .app{
+    width:100%;
+    max-width:var(--max-width);
+    display:grid;
+    grid-template-columns:420px 1fr;
+    gap:24px;
+    align-items:stretch;
+    min-height:75vh;          /* covers 75% of screen height */
+  }
+
+  /* ===============================
+     SIDEBAR
+  =============================== */
+  .sidebar{
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 6px 30px rgba(2,6,23,0.65);
+    border:1px solid var(--glass-border);
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    height:100%;
+  }
+
+  .brand{
+    display:flex;gap:12px;align-items:center;margin-bottom:18px;
+  }
+  .logo{
+    width:72px;height:72px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),#ff7a7a);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;color:#082032;font-size:22px;
+    box-shadow:0 6px 20px rgba(255,179,77,0.12);
+  }
+  h1.title{font-size:20px;margin:0 0 2px;letter-spacing:0.2px;}
+  p.subtitle{margin:0;font-size:13px;color:var(--muted);}
+  .hpbox{margin-left:auto;width:64px;height:64px;border-radius:10px;overflow:hidden;
+         border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);}
+  .hpbox img{width:100%;height:100%;object-fit:cover;display:block;}
+
+  .nav{margin-top:18px;display:flex;flex-direction:column;gap:8px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;
+    background:transparent;color:var(--muted);border:1px solid transparent;
+    cursor:pointer;font-weight:600;transition:all .18s;text-align:left;
+  }
+  .btn:hover{transform:translateY(-2px);color:#fff}
+  .btn.active{background:linear-gradient(90deg,rgba(255,179,77,0.12),rgba(255,125,125,0.06));
+              color:#fff;border:1px solid rgba(255,255,255,0.04);}
+  .card{
+    margin-top:14px;padding:12px;border-radius:12px;background:var(--card);
+    border:1px solid var(--glass-border);
+  }
+
+  /* ===============================
+     MAIN AREA
+  =============================== */
+  .main{
+    min-height:100%;
+    border-radius:16px;
+    padding:20px;
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+    border:1px solid var(--glass-border);
+    box-shadow:0 8px 40px rgba(5,8,23,0.65);
+    display:flex;
+    flex-direction:column;
+  }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  .greet{font-size:18px;font-weight:700;}
+  .userbubble{display:flex;align-items:center;gap:10px;}
+  .avatar{
+    width:44px;height:44px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;background:linear-gradient(135deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.03);
+  }
+
+  /* ===============================
+     STUDENT CONTROLS
+  =============================== */
+  .dates-row{display:flex;gap:8px;margin-top:14px;}
+  .day-card{
+    min-width:110px;padding:10px;border-radius:12px;text-align:center;
+    cursor:pointer;user-select:none;background:rgba(255,255,255,0.02);
+    border:1px solid transparent;
+  }
+  .day-card.selected{
+    background:linear-gradient(90deg,rgba(255,179,77,0.08),rgba(255,125,125,0.03));
+    border:1px solid rgba(255,255,255,0.04);color:#fff;
+  }
+  .date-small{font-size:12px;color:var(--muted);}
+
+  .meals{display:flex;gap:12px;margin-top:14px;}
+  .meal-toggle{
+    flex:1;padding:14px;border-radius:12px;text-align:center;cursor:pointer;user-select:none;
+    border:1px dashed rgba(255,255,255,0.04);background:rgba(255,255,255,0.01);
+    transition:transform .12s,box-shadow .12s;
+  }
+  .meal-toggle:hover{transform:translateY(-4px);}
+  .meal-toggle.on{
+    background:linear-gradient(180deg,rgba(34,197,94,0.12),rgba(34,197,94,0.06));
+    border:1px solid rgba(34,197,94,0.12);box-shadow:0 8px 25px rgba(34,197,94,0.05);
+  }
+
+  /* ===============================
+     TABLES & UTILITIES
+  =============================== */
+  .muted{color:var(--muted);}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03);}
+  th{color:var(--muted);font-weight:600;font-size:13px;}
+  .row{display:flex;gap:12px;align-items:center;}
+  .spacer{flex:1;}
+  .small{font-size:13px;}
+  .pill{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);
+        font-weight:700;font-size:13px;}
+  .cta{
+    padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#ff7a7a);
+    color:#082032;border:none;font-weight:800;cursor:pointer;
+  }
+  .ghost{
+    background:transparent;border:1px solid rgba(255,255,255,0.04);
+    padding:8px 10px;border-radius:10px;color:var(--muted);cursor:pointer;
+  }
+  .ghost:hover{color:#fff;border-color:rgba(255,255,255,0.1);}
+  .alert{
+    padding:10px;border-radius:10px;background:rgba(239,68,68,0.08);
+    border:1px solid rgba(239,68,68,0.12);color:#ffdddd;margin-top:10px;
+  }
+
+  /* ===============================
+     SCROLLING FIX
+  =============================== */
+  .sidebar .card, .main .card{overflow:auto;}
+  .main{box-sizing:border-box;overflow:auto;}
+
+  /* ===============================
+     RESPONSIVE
+  =============================== */
+  @media (max-width:980px){
+    body{align-items:flex-start;padding:16px;}
+    .app{grid-template-columns:1fr;gap:16px;min-height:80vh;}
+    .sidebar{order:2;}
+    .main{order:1;}
+  }
+</style>
+
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">MS</div>
+        <div style="flex:1">
+          <h1 class="title">MealsSense</h1>
+          <p class="subtitle">Save food • Help the cook • Simple</p>
+        </div>
+        <!-- HP image placeholder: replace src with your provided image -->
+        <div class="hpbox" title="Replace with HP image"><img id="hpLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect fill='%230f1724' width='100%' height='100%'/><text x='50%' y='50%' fill='%23ffffff' font-family='Inter,Arial' font-size='20' text-anchor='middle' alignment-baseline='middle'>HP</text></svg>" alt="HP"></div>
+      </div>
+
+      <div id="authArea" class="card">
+        <!-- Login / Register form injected by JS -->
+      </div>
+
+      <div class="nav card" id="navButtons" style="display:none">
+        <button class="btn active" data-view="student" id="nav_student">My Meals</button>
+        <button class="btn" data-view="history" id="nav_history">History</button>
+        <button class="btn" data-view="cook" id="nav_cook" style="display:none">Cook Dashboard</button>
+        <div style="margin-top:8px" class="muted small">Signed in as <span id="signedStudent">—</span></div>
+        <div style="margin-top:10px; display:flex; gap:8px">
+          <button id="logoutBtn" class="ghost">Logout</button>
+          <button id="exportBtn" class="ghost" style="display:none">Export CSV</button>
+        </div>
+      </div>
+
+      <div id="quickTips" class="card" style="margin-top:12px">
+        <div class="small muted">Quick tips</div>
+        <ul style="padding-left:18px; margin-top:8px; line-height:1.5; color:var(--muted)">
+          <li>Default date = tomorrow</li>
+          <li>Choose up to 3 days ahead</li>
+          <li>Edit your choices anytime</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main" id="main">
+      <div class="topbar">
+        <div>
+          <div class="greet" id="greet">Welcome — please sign in</div>
+          <div class="muted small" id="rolePill">Not signed in</div>
+        </div>
+        <div class="userbubble">
+          <div class="pill" id="todayLabel"></div>
+          <div class="avatar" id="avatarInitial">H</div>
+        </div>
+      </div>
+
+      <div id="viewArea" style="margin-top:18px">
+        <div id="landing" class="card">
+          <h3 style="margin:0 0 8px">Get started</h3>
+          <p class="muted small">Sign up or login with your student id & password. Cooks will see aggregated counts and a dedicated dashboard.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase SDK (v9 modular) -->
+  <script type="module">
+    /* ---------------- FIREBASE CONFIG (use your config) ---------------- */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where, updateDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1k4TcSOTDiZ4h97sZJS2p5Fh0FJ9mEK8",
+      authDomain: "hostel-food-manage.firebaseapp.com",
+      projectId: "hostel-food-manage",
+      storageBucket: "hostel-food-manage.firebasestorage.app",
+      messagingSenderId: "417428084883",
+      appId: "1:417428084883:web:62a142d48f5cf6489ed566"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    /* ---------------- Helpers ---------------- */
+    const $ = (s) => document.querySelector(s);
+    const el = (s) => document.createElement(s);
+
+    function formatDate(date){
+      const y = date.getFullYear();
+      const m = String(date.getMonth()+1).padStart(2,'0');
+      const d = String(date.getDate()).padStart(2,'0');
+      return `${y}-${m}-${d}`;
+    }
+    function niceDateLabel(date){
+      const today = new Date();
+      const diff = Math.round((date - new Date(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);
+      if(diff === 1) return "Tomorrow";
+      if(diff === 0) return "Today";
+      const opt = { weekday: 'short', month:'short', day:'numeric' };
+      return date.toLocaleDateString(undefined,opt);
+    }
+
+    /* ---------------- UI refs ---------------- */
+    const authArea = $('#authArea');
+    const navButtons = $('#navButtons');
+    const viewArea = $('#viewArea');
+    const greet = $('#greet');
+    const rolePill = $('#rolePill');
+    const signedStudent = $('#signedStudent');
+    const avatarInitial = $('#avatarInitial');
+    const navCookBtn = $('#nav_cook');
+    const exportBtn = $('#exportBtn');
+    const quickTips = $('#quickTips');
+
+    /* ---------------- Render auth forms (with role selectors) ---------------- */
+    function renderAuthForms(){
+      authArea.innerHTML = '';
+      const container = el('div');
+
+      // Toggle Login/Register
+      const toggleRow = el('div'); toggleRow.style.display = 'flex'; toggleRow.style.gap='8px';
+      const loginBtn = el('button'); loginBtn.className='btn active'; loginBtn.textContent='Login';
+      const regBtn = el('button'); regBtn.className='btn'; regBtn.textContent='Register';
+      toggleRow.append(loginBtn, regBtn);
+      container.appendChild(toggleRow);
+
+      const formWrap = el('div'); formWrap.style.marginTop='12px';
+
+      // --- LOGIN form (role radio included) ---
+      const loginForm = el('div');
+      loginForm.innerHTML = `
+        <label class="small muted">Role</label>
+        <div style="display:flex; gap:8px; margin-top:8px">
+          <label style="display:flex; gap:6px; align-items:center"><input type="radio" name="login_role" value="student" checked> Student</label>
+          <label style="display:flex; gap:6px; align-items:center"><input type="radio" name="login_role" value="cook"> Cook</label>
+        </div>
+
+        <label class="small muted" style="margin-top:10px; display:block">Student ID</label>
+        <input id="login_sid" class="pill" style="width:100%; margin-top:8px; padding:10px; border-radius:8px; border:none;" placeholder="e.g., S123 or COOK01">
+        <label class="small muted" style="margin-top:8px; display:block">Password</label>
+        <input id="login_pwd" type="password" class="pill" style="width:100%; margin-top:8px; padding:10px; border-radius:8px; border:none;">
+        <div style="margin-top:10px; display:flex; gap:8px">
+          <button id="doLogin" class="cta">Login</button>
+          <button id="demoLogin" class="ghost">Demo student</button>
+        </div>
+        <div id="loginMsg" class="muted small" style="margin-top:8px"></div>
+      `;
+      formWrap.appendChild(loginForm);
+
+      // --- REGISTER form (role select) ---
+      const regForm = el('div'); regForm.style.display='none';
+      regForm.innerHTML = `
+        <label class="small muted">Role</label>
+        <div style="display:flex; gap:8px; margin-top:8px">
+          <label style="display:flex; gap:6px; align-items:center"><input type="radio" name="reg_role" value="student" checked> Student</label>
+          <label style="display:flex; gap:6px; align-items:center"><input type="radio" name="reg_role" value="cook"> Cook</label>
+        </div>
+
+        <label class="small muted" style="margin-top:10px; display:block">Student ID</label>
+        <input id="reg_sid" class="pill" style="width:100%; margin-top:8px; padding:10px; border-radius:8px; border:none;" placeholder="e.g., S123 or COOK01">
+        <label class="small muted" style="margin-top:8px; display:block">Full name</label>
+        <input id="reg_name" class="pill" style="width:100%; margin-top:8px; padding:10px; border-radius:8px; border:none;">
+        <label class="small muted" style="margin-top:8px; display:block">Password</label>
+        <input id="reg_pwd" type="password" class="pill" style="width:100%; margin-top:8px; padding:10px; border-radius:8px; border:none;">
+        <div style="margin-top:10px; display:flex; gap:8px">
+          <button id="doRegister" class="cta">Register</button>
+          <button id="backToLogin" class="ghost">Back</button>
+        </div>
+        <div id="regMsg" class="muted small" style="margin-top:8px"></div>
+      `;
+      formWrap.appendChild(regForm);
+
+      container.appendChild(formWrap);
+      authArea.appendChild(container);
+
+      // events
+      loginBtn.addEventListener('click', ()=>{
+        loginBtn.classList.add('active'); regBtn.classList.remove('active');
+        loginForm.style.display='block'; regForm.style.display='none';
+      });
+      regBtn.addEventListener('click', ()=>{
+        regBtn.classList.add('active'); loginBtn.classList.remove('active');
+        regForm.style.display='block'; loginForm.style.display='none';
+      });
+
+      // Demo login
+      $('#demoLogin').addEventListener('click', async ()=>{
+        const sid = 'SDEMO';
+        const pwd = 'password123';
+        try{
+          await signInWithEmailAndPassword(auth, `${sid}@hostel.local`, pwd);
+        }catch(e){
+          try{
+            const cred = await createUserWithEmailAndPassword(auth, `${sid}@hostel.local`, pwd);
+            const uid = cred.user.uid;
+            await setDoc(doc(db, 'students', uid), {
+              studentId: sid,
+              name: 'Demo Student',
+              role: 'student',
+              createdAt: serverTimestamp()
+            });
+            await signInWithEmailAndPassword(auth, `${sid}@hostel.local`, pwd);
+          }catch(err){
+            $('#loginMsg').textContent = 'Demo creation failed: '+err.message;
+          }
+        }
+      });
+
+      // Register handler
+      $('#doRegister').addEventListener('click', async ()=>{
+        const sid = $('#reg_sid').value.trim();
+        const name = $('#reg_name').value.trim();
+        const pwd = $('#reg_pwd').value;
+        const role = document.querySelector('input[name="reg_role"]:checked').value;
+        const msg = $('#regMsg');
+        msg.textContent = '';
+        if(!sid || !name || pwd.length < 6){ msg.textContent = 'Fill fields. Password min 6 chars.'; return; }
+        try{
+          const email = `${sid}@hostel.local`;
+          const cred = await createUserWithEmailAndPassword(auth, email, pwd);
+          const uid = cred.user.uid;
+          await setDoc(doc(db, 'students', uid), {
+            studentId: sid, name, role: role, createdAt: serverTimestamp()
+          });
+          msg.textContent = 'Registered — logged in.';
+        }catch(err){
+          msg.textContent = 'Error: '+err.message;
+        }
+      });
+
+      // Login handler
+      $('#doLogin').addEventListener('click', async ()=>{
+        const sid = $('#login_sid').value.trim();
+        const pwd = $('#login_pwd').value;
+        const chosenRole = document.querySelector('input[name="login_role"]:checked').value;
+        const msg = $('#loginMsg'); msg.textContent = '';
+        if(!sid || !pwd){ msg.textContent = 'Enter student id & password'; return; }
+        try{
+          const email = `${sid}@hostel.local`;
+          const userCred = await signInWithEmailAndPassword(auth, email, pwd);
+          // after sign in, we will check profile role in onAuthStateChanged
+          msg.textContent = 'Logged in';
+        }catch(err){
+          msg.textContent = 'Login failed: '+err.message;
+        }
+      });
+    }
+
+    /* ---------------- App state ---------------- */
+    let currentUser = null;
+    let currentProfile = null;
+    let currentView = 'student';
+    let pollInterval = 30000;
+    let pollTimer = null;
+
+    /* ---------------- Auth listener ---------------- */
+    onAuthStateChanged(auth, async (user)=>{
+      currentUser = user;
+      if(user){
+        // get profile doc
+        const sd = await getDoc(doc(db, 'students', user.uid));
+        currentProfile = sd.exists() ? sd.data() : null;
+
+        $('#authArea').style.display='none';
+        navButtons.style.display='block';
+        signedStudent.textContent = currentProfile?.studentId || currentUser.email;
+        greet.textContent = `Hi, ${currentProfile?.name || currentProfile?.studentId || 'Student'}`;
+        rolePill.textContent = (currentProfile?.role || 'student').toUpperCase();
+        avatarInitial.textContent = (currentProfile?.name || 'User').slice(0,1).toUpperCase();
+
+        // show cook nav if role is cook or admin
+        if(currentProfile?.role === 'cook' || currentProfile?.role === 'admin'){
+          navCookBtn.style.display='block';
+          exportBtn.style.display='inline-block';
+          quickTips.style.display = 'none'; // hide quick tips for cook
+        } else {
+          navCookBtn.style.display='none';
+          exportBtn.style.display='none'; // hide export for students
+          quickTips.style.display = 'block';
+        }
+
+        // default view depends on role
+        if(currentProfile?.role === 'cook') showView('cook');
+        else showView('student');
+      } else {
+        // signed out
+        currentProfile = null;
+        $('#authArea').style.display='block';
+        navButtons.style.display='none';
+        $('#viewArea').innerHTML = `<div id="landing" class="card">
+          <h3 style="margin:0 0 8px">Get started</h3>
+          <p class="muted small">Sign up or login with your student id & password. Cooks will see aggregated counts.</p>
+        </div>`;
+        greet.textContent = 'Welcome — please sign in';
+        rolePill.textContent = 'Not signed in';
+        signedStudent.textContent = '—';
+        avatarInitial.textContent = 'H';
+        if(pollTimer) { clearInterval(pollTimer); pollTimer=null; }
+      }
+    });
+
+    // Logout
+    $('#logoutBtn').addEventListener('click', async ()=>{
+      await signOut(auth);
+    });
+
+    // Nav
+    $('#nav_student').addEventListener('click', ()=>showView('student'));
+    $('#nav_history').addEventListener('click', ()=>showView('history'));
+    $('#nav_cook').addEventListener('click', ()=>showView('cook'));
+    exportBtn.addEventListener('click', ()=>exportCSV(true));
+
+    // Render initial auth
+    renderAuthForms();
+
+    /* ---------------- Views ---------------- */
+    function showView(view){
+      currentView = view;
+      document.querySelectorAll('#navButtons .btn').forEach(b => b.classList.remove('active'));
+      const btn = document.querySelector(`#navButtons .btn[data-view="${view}"]`);
+      if(btn) btn.classList.add('active');
+
+      if(view === 'student') return renderStudentView();
+      if(view === 'history') return renderHistoryView();
+      if(view === 'cook') return renderCookView();
+    }
+
+    /* ---------------- Student View ---------------- */
+    async function renderStudentView(){
+      viewArea.innerHTML = '';
+      const card = el('div'); card.className='card';
+      const heading = el('h3'); heading.textContent = 'My Meals'; heading.style.margin='0 0 8px';
+      card.appendChild(heading);
+
+      // Date choices: tomorrow, tomorrow+1, tomorrow+2
+      const dateRow = el('div'); dateRow.className='dates-row';
+      const dates = [];
+      const today = new Date();
+      for(let i=1;i<=3;i++){ const d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i); dates.push(d); }
+
+      let selectedDate = dates[0];
+
+      dates.forEach((d, idx)=>{
+        const dc = el('div'); dc.className='day-card' + (idx===0?' selected':'');
+        dc.dataset.date = formatDate(d);
+        dc.innerHTML = `<div style="font-weight:700">${niceDateLabel(d)}</div><div class="date-small">${formatDate(d)}</div>`;
+        dc.addEventListener('click', ()=>{
+          document.querySelectorAll('.day-card').forEach(x=>x.classList.remove('selected'));
+          dc.classList.add('selected');
+          selectedDate = d;
+          loadConfirmationForDate(formatDate(selectedDate));
+        });
+        dateRow.appendChild(dc);
+      });
+
+      card.appendChild(dateRow);
+
+      // meal toggles
+      const mealsWrap = el('div'); mealsWrap.className='meals';
+      const mealNames = ['breakfast','lunch','dinner'];
+      const mealLabels = {breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner'};
+      const mealEls = {};
+      mealNames.forEach(name=>{
+        const m = el('div'); m.className='meal-toggle';
+        m.innerHTML = `<div style="font-weight:800; font-size:15px">${mealLabels[name]}</div><div class="muted small">Tap to toggle</div>`;
+        m.addEventListener('click', ()=> {
+          m.classList.toggle('on');
+          saveConfirmation(formatDate(selectedDate), {
+            [name]: m.classList.contains('on')
+          }, true);
+        });
+        mealsWrap.appendChild(m);
+        mealEls[name] = m;
+      });
+
+      card.appendChild(mealsWrap);
+
+      const lower = el('div'); lower.style.marginTop='12px';
+      lower.innerHTML = `<div class="row"><div class="muted small">Your current selection for <strong id="selDate">${formatDate(selectedDate)}</strong></div><div class="spacer"></div><button id="refreshBtn" class="ghost">Refresh</button></div>`;
+      card.appendChild(lower);
+
+      viewArea.appendChild(card);
+      await loadConfirmationForDate(formatDate(selectedDate));
+
+      $('#refreshBtn').addEventListener('click', ()=> loadConfirmationForDate(formatDate(selectedDate)));
+
+      async function loadConfirmationForDate(dateStr){
+        $('#selDate').textContent = dateStr;
+        if(!currentUser) return;
+        const docId = `${currentUser.uid}_${dateStr}`;
+        const docRef = doc(db, 'confirmations', docId);
+        const dSnap = await getDoc(docRef);
+        const exists = dSnap.exists();
+        const meals = exists ? dSnap.data().meals : { breakfast:false, lunch:false, dinner:false };
+        mealNames.forEach(mn => {
+          if(meals[mn]) mealEls[mn].classList.add('on'); else mealEls[mn].classList.remove('on');
+        });
+      }
+
+      async function saveConfirmation(dateStr, deltaMeals, merge=false){
+        if(!currentUser) { alert('Please login'); return; }
+        const docId = `${currentUser.uid}_${dateStr}`;
+        const docRef = doc(db, 'confirmations', docId);
+        const snap = await getDoc(docRef);
+        let meals = { breakfast:false, lunch:false, dinner:false };
+        if(snap.exists()) meals = snap.data().meals || meals;
+        for(const k of Object.keys(deltaMeals)) meals[k] = deltaMeals[k];
+        await setDoc(docRef, {
+          uid: currentUser.uid,
+          studentId: currentProfile?.studentId || '',
+          name: currentProfile?.name || '',
+          date: dateStr,
+          meals,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
+    }
+
+    /* ---------------- History View ---------------- */
+    async function renderHistoryView(){
+      viewArea.innerHTML = '';
+      const card = el('div'); card.className='card';
+      const h = el('h3'); h.textContent = 'My History'; h.style.margin='0 0 8px';
+      card.appendChild(h);
+      if(!currentUser){ card.appendChild(el('div')).textContent = 'Please login'; viewArea.appendChild(card); return; }
+
+      const col = collection(db, 'confirmations');
+      const q = query(col, where('uid','==', currentUser.uid));
+      const snap = await getDocs(q);
+      const rows = [];
+      snap.forEach(doc => rows.push(doc.data()));
+      rows.sort((a,b)=> a.date < b.date ? 1 : -1);
+
+      if(rows.length === 0){
+        const p = el('div'); p.className='muted small'; p.textContent = 'No history yet.';
+        card.appendChild(p);
+        viewArea.appendChild(card);
+        return;
+      }
+
+      const table = el('table');
+      table.innerHTML = `<thead><tr><th>Date</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Updated</th></tr></thead>`;
+      const tbody = el('tbody');
+      rows.forEach(r=>{
+        const tr = el('tr');
+        const updated = r.updatedAt ? (new Date(r.updatedAt.seconds*1000)).toISOString() : '-';
+        tr.innerHTML = `<td>${r.date}</td>
+          <td>${r.meals.breakfast ? '✔' : '—'}</td>
+          <td>${r.meals.lunch ? '✔' : '—'}</td>
+          <td>${r.meals.dinner ? '✔' : '—'}</td>
+          <td class="muted small">${updated}</td>`;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      card.appendChild(table);
+      viewArea.appendChild(card);
+    }
+
+    /* ---------------- Cook View (new table + totals) ---------------- */
+    async function renderCookView(){
+      // security: ensure only cook sees it, but UI-wise check role
+      if(!currentProfile || (currentProfile.role !== 'cook' && currentProfile.role !== 'admin')) {
+        viewArea.innerHTML = `<div class="card"><div class="alert">Access denied: your account is not marked as a cook. Ask an admin to set role: "cook".</div></div>`;
+        return;
+      }
+
+      viewArea.innerHTML = '';
+      const card = el('div'); card.className='card';
+      const heading = el('h3'); heading.textContent = 'Cook Dashboard — Confirmations'; heading.style.margin='0 0 8px';
+      card.appendChild(heading);
+
+      // date selector: Today and next two days
+      const dates = [];
+      const today = new Date();
+      for(let i=0;i<3;i++){ const d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i); dates.push(d); }
+      let selected = dates[0];
+
+      const dateRow = el('div'); dateRow.className='dates-row';
+      dates.forEach((d, idx)=>{
+        const dc = el('div'); dc.className='day-card' + (idx===0?' selected':'');
+        dc.dataset.date = formatDate(d);
+        dc.innerHTML = `<div style="font-weight:700">${idx===0?'Today':niceDateLabel(d)}</div><div class="date-small">${formatDate(d)}</div>`;
+        dc.addEventListener('click', ()=>{
+          document.querySelectorAll('.day-card').forEach(x=>x.classList.remove('selected'));
+          dc.classList.add('selected');
+          selected = d;
+          refreshCounts();
+        });
+        dateRow.appendChild(dc);
+      });
+      card.appendChild(dateRow);
+
+      // actions and export
+      const actions = el('div'); actions.style.marginTop='12px';
+      actions.innerHTML = `<div style="display:flex; gap:8px; align-items:center">
+        <button id="refreshCounts" class="ghost">Refresh</button>
+        <div class="muted small">Auto-refresh every 30s</div>
+        <div class="spacer"></div>
+        <button id="exportAll" class="cta">Export confirmations CSV</button>
+      </div>`;
+      card.appendChild(actions);
+
+      // table container
+      const listWrap = el('div'); listWrap.style.marginTop='12px';
+      listWrap.innerHTML = `<div id="confirmedList">Loading...</div>`;
+      card.appendChild(listWrap);
+
+      viewArea.appendChild(card);
+
+      $('#refreshCounts').addEventListener('click', refreshCounts);
+      $('#exportAll').addEventListener('click', ()=>exportCSV(true));
+
+      await refreshCounts();
+
+      // polling
+      if(pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refreshCounts, pollInterval);
+
+      async function refreshCounts(){
+        const dateStr = formatDate(selected);
+        const colRef = collection(db, 'confirmations');
+        const q = query(colRef, where('date','==', dateStr));
+        const snap = await getDocs(q);
+        const rows = [];
+        let cb=0, cl=0, cd=0;
+        snap.forEach(d => {
+          const data = d.data();
+          rows.push(data);
+          if(data.meals.breakfast) cb++;
+          if(data.meals.lunch) cl++;
+          if(data.meals.dinner) cd++;
+        });
+
+        // Render table with totals
+        const container = $('#confirmedList');
+        if(rows.length === 0){ container.innerHTML = '<div class="muted small">No confirmations for this date.</div>'; return; }
+
+        // sort by name
+        rows.sort((a,b)=> (a.name||'').localeCompare(b.name||''));
+
+        let html = `<table><thead><tr><th>Student ID</th><th>Name</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Updated</th></tr></thead><tbody>`;
+        rows.forEach(r=>{
+          const updated = r.updatedAt ? (new Date(r.updatedAt.seconds*1000)).toISOString() : '-';
+          html += `<tr>
+            <td>${r.studentId||''}</td>
+            <td>${r.name||''}</td>
+            <td>${r.meals.breakfast? '✔' : '—'}</td>
+            <td>${r.meals.lunch? '✔' : '—'}</td>
+            <td>${r.meals.dinner? '✔' : '—'}</td>
+            <td class="muted small">${updated}</td>
+          </tr>`;
+        });
+
+        // totals row
+        html += `<tr style="font-weight:800;background:rgba(255,255,255,0.02)"><td colspan="2">Totals</td><td>${cb}</td><td>${cl}</td><td>${cd}</td><td></td></tr>`;
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      }
+    }
+
+    /* ---------------- CSV Export ---------------- */
+    async function exportCSV(all=false){
+      if(!currentUser){ alert('Login to export'); return; }
+
+      // Only cooks can export "all" data
+      if(all && currentProfile?.role !== 'cook' && currentProfile?.role !== 'admin'){ alert('Only cook can export all confirmations'); return; }
+
+      const rows = [];
+      if(all){
+        // export all confirmations
+        const col = collection(db, 'confirmations');
+        const snap = await getDocs(col);
+        snap.forEach(s => rows.push(s.data()));
+      } else {
+        // export current user's confirmations
+        const col = collection(db, 'confirmations');
+        const q = query(col, where('uid','==', currentUser.uid));
+        const snap = await getDocs(q);
+        snap.forEach(s => rows.push(s.data()));
+      }
+
+      if(rows.length === 0){ alert('No data to export'); return; }
+
+      // Prepare CSV rows with clear date formats
+      const cols = ['date','studentId','name','breakfast','lunch','dinner','updatedAt'];
+      const csv = [];
+      csv.push(cols.join(','));
+      rows.forEach(r=>{
+        const updatedIso = r.updatedAt ? new Date(r.updatedAt.seconds*1000).toISOString() : '';
+        const line = [
+          r.date || '',
+          r.studentId || '',
+          `"${(r.name || '').replace(/"/g,'""')}"`, // escape quotes
+          r.meals?.breakfast ? '1' : '0',
+          r.meals?.lunch ? '1' : '0',
+          r.meals?.dinner ? '1' : '0',
+          updatedIso
+        ];
+        csv.push(line.join(','));
+      });
+
+      const blob = new Blob([csv.join('\n')], {type:'text/csv;charset=utf-8;'});
+      const filename = all ? `confirmations_all_${(new Date()).toISOString().slice(0,10)}.csv` : `confirmations_${currentProfile?.studentId || currentUser.uid}.csv`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.style.display='none';
+      document.body.appendChild(a); a.click();
+      URL.revokeObjectURL(url); a.remove();
+    }
+
+  </script>
+</body>
+</html>
